@@ -44,7 +44,7 @@
 
   // Clock seconds, return to the first page after N idle seconds (0 = never), vibrate on session events, a message when a session finishes,
   // switch pages with the phone's volume keys
-  "display": { "showSeconds": true, "idleReturnSec": 90, "vibrate": true, "finishToast": true, "finishSound": false, "finishSoundVolume": 70, "volumeKeys": true, "pixelShift": false, "controlsTop": false, "pageBar": "dots", "pageBarSide": "bottom", "idleDimMin": 0, "nightWhenUnreachable": false, "unreachableNightDelayMin": 5, "wakeOnUnlock": false, "lockPhoneWithShortcut": false, "language": "auto", "wallpaper": { "dim": 45, "blur": 0 } },
+  "display": { "showSeconds": true, "idleReturnSec": 90, "vibrate": true, "finishToast": true, "finishSound": false, "finishSoundVolume": 70, "volumeKeys": true, "pixelShift": false, "controlsTop": false, "pageBar": "dots", "pageBarSide": "bottom", "idleDimMin": 0, "nightWhenUnreachable": false, "unreachableNightDelayMin": 5, "wakeOnUnlock": false, "lockPhoneWithShortcut": false, "language": "ar", "wallpaper": { "dim": 45, "blur": 0 } },
 
   // Plex music control (Caldera Amp or another Plex Companion player): the server address and token, and the player address.
   // None of these go to the phone; the token is sent only to the server, never to the player.
@@ -84,9 +84,9 @@
     { "id": "calc",       "label": "Calculator",   "icon": "\ud83e\uddee", "color": "#64748b", "cmd": "calc.exe" },
     { "id": "settings",   "label": "Settings",     "icon": "\u2699\ufe0f", "color": "#94a3b8", "cmd": "ms-settings:" },
     { "id": "snip",       "label": "Snip",         "icon": "\u2702\ufe0f", "color": "#14b8a6", "cmd": "ms-screenclip:" },
-    { "id": "taskmgr",    "label": "Task Manager", "icon": "\ud83d\udcca", "color": "#22c55e", "cmd": "taskmgr.exe" },
-    { "id": "mute",       "label": "Mute",         "icon": "\ud83d\udd07", "color": "#f59e0b", "cmd": "builtin:mute" },
-    { "id": "monitoroff", "label": "Screen Off",   "icon": "\ud83c\udf19", "color": "#6366f1", "cmd": "builtin:monitor-off" },
-    { "id": "lock",       "label": "Lock",         "icon": "\ud83d\udd12", "color": "#ef4444", "cmd": "builtin:lock" }
+    { "id": "taskmgr",    "label": "مدير المهام", "icon": "\ud83d\udcca", "color": "#22c55e", "cmd": "taskmgr.exe" },
+    { "id": "mute",       "label": "كتم الصوت",    "icon": "\ud83d\udd07", "color": "#f59e0b", "cmd": "builtin:mute" },
+    { "id": "monitoroff", "label": "إطفاء الشاشة", "icon": "\ud83c\udf19", "color": "#6366f1", "cmd": "builtin:monitor-off" },
+    { "id": "lock",       "label": "قفل",          "icon": "\ud83d\udd12", "color": "#ef4444", "cmd": "builtin:lock" }
   ]
 }
