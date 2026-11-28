@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhoneBox Settings</title>
+<title>MobilePC-AR Settings</title>
 <link rel="icon" href="/favicon.ico">
 <style>
 :root {
@@ -120,6 +120,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .palette { display: grid; grid-template-columns: 1fr; gap: 2px; max-height: 620px; overflow-y: auto; }
 .pal-cat { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 10px 0 2px 8px; }
 .pal-cat:first-child { margin-top: 0; }
+.pal-cat { display: flex; align-items: center; justify-content: space-between; }
+.pal-txt { flex: 1; min-width: 0; }
+.pal-eye { flex: 0 0 auto; display: inline-flex; padding: 4px; border-radius: 6px; color: var(--muted); opacity: 0; cursor: pointer; }
+.pal:hover .pal-eye, .pal-cat:hover .pal-eye, .pal-eye:focus-visible, .pal-eye.off { opacity: 1; }
+.pal-eye:hover { background: var(--panel-2); color: var(--text); }
+.pal.hidden-w { opacity: .5; }
+.pal-bar { display: flex; justify-content: flex-end; margin-bottom: 4px; }
 input[type=search] { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; outline: none; }
 .pal { display: flex; gap: 10px; align-items: center; text-align: start; padding: 6px 8px; border-radius: 9px; border: 1px solid transparent; background: none; cursor: pointer; }
 .pal:hover { background: var(--panel-2); border-color: var(--line); }
@@ -485,7 +492,7 @@ nav a.on::before { color: var(--accent); }
 <body>
 <header id="hdr">
   <img src="/favicon.ico" alt="" width="28" height="28">
-  <h1>PhoneBox</h1><span class="ver" id="ver"></span>
+  <h1>MobilePC-AR</h1><span class="ver" id="ver"></span>
   <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
   <button class="btn sm upd-top" id="updTop" hidden></button>
   <div class="spacer"></div>
@@ -1605,13 +1612,30 @@ function startDrag(e, w, i, mode) {
 }
 
 let palQuery = '';
+// Widgets the user hid from this list (kept in this browser; a hidden widget already on a page stays there and keeps working).
+let palHidden = new Set(), palShowHidden = false;
+try { palHidden = new Set(JSON.parse(localStorage.getItem('pb-hidden-widgets') || '[]')); } catch (_) {}
+const savePalHidden = () => { try { localStorage.setItem('pb-hidden-widgets', JSON.stringify([...palHidden])); } catch (_) {} };
+// The groups in the order people reach for them most; a group not named here keeps its catalog place after these.
+const PAL_ORDER = ['clock', 'quotas', 'stat', 'agenda', 'weather', 'stack', 'audio-mixer', 'html'];
 function renderPalette() {
   const q = palQuery.trim().toLowerCase();
-  const list = catalog.widgets.filter((d) => !q || `${d.name} ${d.desc} ${d.type} ${d.category}`.toLowerCase().includes(q));
-  const groups = [...new Set(list.map((d) => d.category || 'Other'))];
-  $('palette').replaceChildren(...(list.length ? groups.flatMap((g) => [h('div', { class: 'pal-cat' }, g),
-    ...list.filter((d) => (d.category || 'Other') === g).map((d) => h('button', {
-      class: 'pal',
+  const list = catalog.widgets.filter((d) => (palShowHidden || !palHidden.has(d.type)) && (!q || `${d.name} ${d.desc} ${d.type} ${d.category}`.toLowerCase().includes(q)));
+  const rank = (g) => { const i = PAL_ORDER.findIndex((ty) => (widgetDef(ty).category || 'Other') === g); return i < 0 ? PAL_ORDER.length : i; };
+  const groups = [...new Set(list.map((d) => d.category || 'Other'))].sort((a, b) => rank(a) - rank(b));
+  const toggle = (types, hide) => { for (const ty of types) hide ? palHidden.add(ty) : palHidden.delete(ty); savePalHidden(); renderPalette(); };
+  const eye = (types, hidden, label) => h('span', { class: 'pal-eye' + (hidden ? ' off' : ''), role: 'button', tabindex: '0', title: label, 'aria-label': label,
+    onclick: (e) => { e.stopPropagation(); e.preventDefault(); toggle(types, !hidden); },
+    onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle(types, !hidden); } } }, icon(hidden ? 'eye-off' : 'eye', 'm'));
+  const bar = h('div', { class: 'pal-bar' },
+    h('button', { class: 'btn sm' + (palShowHidden ? ' on' : ''), disabled: !palHidden.size && !palShowHidden, onclick: () => { palShowHidden = !palShowHidden; renderPalette(); } },
+      palShowHidden ? t('s.js.hideHiddenWidgets') : t('s.js.showHiddenWidgets', { n: palHidden.size })));
+  $('palette').replaceChildren(bar, ...(list.length ? groups.flatMap((g) => {
+    const inGroup = list.filter((d) => (d.category || 'Other') === g);
+    const allHidden = inGroup.every((d) => palHidden.has(d.type));
+    return [h('div', { class: 'pal-cat' }, h('span', {}, g), eye(inGroup.map((d) => d.type), allHidden, allHidden ? t('s.js.showGroup') : t('s.js.hideGroup'))),
+    ...inGroup.map((d) => h('button', {
+      class: 'pal' + (palHidden.has(d.type) ? ' hidden-w' : ''),
       title: d.desc,
       draggable: 'true',
       ondragstart: (e) => {
@@ -1621,7 +1645,9 @@ function renderPalette() {
       },
       onclick: () => addWidget(d)
     },
-      h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', {}, h('b', {}, d.name), h('small', {}, d.desc))))]) : [h('p', { class: 'hint' }, t('s.js.noWidgetMatch'))]));
+      h('span', { class: 'pal-ico' }, rich(d.icon)), h('span', { class: 'pal-txt' }, h('b', {}, d.name), h('small', {}, d.desc)),
+      eye([d.type], palHidden.has(d.type), palHidden.has(d.type) ? t('s.js.showWidget') : t('s.js.hideWidget'))))];
+  }) : [h('p', { class: 'hint' }, t('s.js.noWidgetMatch'))]));
 }
 
 function addWidget(d) {
@@ -4013,7 +4039,7 @@ $('modalClose').onclick = closeModal;
 $('lanPair').onclick = pairOverWifi;
 $('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
 const whTry = (fn, ok) => async () => { try { await fn(); toast(tc(ok)); loadPushed(); } catch (e) { toast(e.message, true); } };
-$('whNotify').onclick = whTry(() => postJson('/api/notify', { title: 'PhoneBox', text: tc('Hello from the settings page'), level: 'ok' }), 'Sent — look at the phone');
+$('whNotify').onclick = whTry(() => postJson('/api/notify', { title: 'MobilePC-AR', text: tc('Hello from the settings page'), level: 'ok' }), 'Sent — look at the phone');
 $('whPush').onclick = whTry(() => postJson('/api/push/demo', { value: Math.round(Math.random() * 100), unit: '%', sub: tc('sent ') + new Date().toLocaleTimeString() }), 'Pushed "demo"');
 $('whRefresh').onclick = whTry(() => postJson('/api/refresh'), 'The panel refreshes');
 $('whReload').onclick = whTry(() => postJson('/api/refresh?reload=1'), 'The panel reloads');

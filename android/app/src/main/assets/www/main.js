@@ -9,6 +9,7 @@ import './widgets/stack.js';
 import './widgets/time.js';
 import './widgets/pc.js';
 import './widgets/sky.js';
+import { ZONES } from './widgets/prayer.js';
 import './widgets/web.js';
 import './widgets/photos.js';
 import './widgets/controls.js';
@@ -662,11 +663,20 @@ let weatherRetry = 0;
 let weatherFor = ''; // the location the forecast in D.weather belongs to
 let unitShown = ''; // the unit the widgets last drew: a settings change redraws the cached forecast, no new request
 // the model is part of the key: another model is another forecast, fetched now rather than in up to 14 minutes
-const weatherKey = () => { const { lat, lon } = cfg.weather || DEFAULT_CFG.weather; const model = wxModel(); return `v3:${lat},${lon}${model ? ':' + model : ''}`; };
+// Arabic version (25 Nov 2026): the shipped default place (Tallinn) means "not set", so the phone's own country is used,
+// from its time zone, with the same city list as the prayer times widget; a city set in the settings always wins
+export function wxPlace() {
+  const w = cfg.weather || DEFAULT_CFG.weather;
+  if (w.city !== 'Tallinn' || Math.abs(+w.lat - 59.437) > 0.01) return w;
+  let z;
+  try { z = ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone]; } catch { z = null; }
+  return z ? { ...w, city: z[1], lat: z[2], lon: z[3] } : w;
+}
+const weatherKey = () => { const { lat, lon } = wxPlace(); const model = wxModel(); return `v3:${lat},${lon}${model ? ':' + model : ''}`; };
 // the agent passes only known model names; this guard keeps a hand-edited cached config out of the URL as well
 const wxModel = () => (/^[a-z0-9_]{1,40}$/.test(cfg.weather?.model || '') ? cfg.weather.model : '');
 export async function loadWeather(force = false) {
-  const { lat, lon, unit } = cfg.weather || DEFAULT_CFG.weather;
+  const { lat, lon, unit } = wxPlace();
   const key = weatherKey();
   const cached = store.get('wx', null);
   // a new place starts from its own cache or from "Loading…", never from the previous place's forecast
@@ -720,7 +730,7 @@ export function wxLines() {
   return {
     icon: wxIcon(c.weather_code, c.is_day),
     temp: wxDeg(c.temperature_2m) + '°',
-    desc: `${desc} · ${cfg.weather?.city || ''}`,
+    desc: `${desc} · ${wxPlace().city || ''}`,
     range: (hi != null ? isolate(`↑${hi}° ↓${lo}°`) + ' · ' : '') + feelsLike,
   };
 }
@@ -1480,6 +1490,11 @@ export function portraitLayout(widgets) {
   for (const w of [...widgets].sort((a, b) => a.y - b.y || a.x - b.x)) {
     const ww = Math.min(cols, w.w), hh = w.h;
     search: for (let y = 0; y < 200; y++) for (let x = 0; x + ww <= cols; x++) if (free(x, y, ww, hh)) { take(x, y, ww, hh); pos.set(w, { x, y, w: ww, h: hh }); break search; }
+  }
+  // no empty strips: each box grows sideways into free cells next to it, so every row reaches both edges
+  for (const p of pos.values()) {
+    while (p.x + p.w < cols && free(p.x + p.w, p.y, 1, p.h)) { take(p.x + p.w, p.y, 1, p.h); p.w++; }
+    while (p.x > 0 && free(p.x - 1, p.y, 1, p.h)) { take(p.x - 1, p.y, 1, p.h); p.x--; p.w++; }
   }
   return { pos, rows: Math.max(12, occ.length) };
 }

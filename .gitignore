@@ -50,3 +50,6 @@ tools/ui-tests/test-results/
 
 *.log
 *.txt
+# MobilePC-AR: internal notes, not published
+proof/
+PLAN-AR.md

@@ -1306,6 +1306,24 @@ html.beat-4 .w-onair.on .oa-sign { box-shadow: 0 0 34px rgba(239, 68, 68, .9); }
 .aq-chips { display: flex; gap: 5px; flex-wrap: wrap; overflow: hidden; max-height: 24px; }
 @container (max-height: 100px) { .w-air .aq-chips { display: none; } }
 
+/* ---------- prayer times ---------- */
+.w-prayer { padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
+.pr-next { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pr-name { font-size: clamp(16px, 13cqh, 34px); font-weight: 700; color: var(--accent, #2dd4bf); line-height: 1.1; }
+.pr-when { font-size: clamp(16px, 13cqh, 34px); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pr-left { font-size: clamp(11px, 7cqh, 15px); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pr-hijri { font-size: clamp(10px, 6cqh, 13px); color: var(--dim); }
+/* the six times fill the rest of the box: no empty band between the next prayer and the list */
+.pr-list { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 6px; align-content: stretch; }
+.pr-row { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; overflow: hidden; padding: 2px; line-height: 1.2; border-radius: 10px; background: var(--card); font-size: clamp(10px, 7cqh, 20px); }
+.pr-row .pr-t { font-weight: 600; }
+.pr-row .pr-n { color: var(--muted); }
+.pr-row .pr-t { font-variant-numeric: tabular-nums; }
+.pr-row.pr-sunrise { opacity: .6; }
+.pr-row.now { background: color-mix(in srgb, var(--accent, #2dd4bf) 22%, transparent); }
+.pr-row.next { box-shadow: inset 0 0 0 1.5px var(--accent, #2dd4bf); }
+@container (max-height: 150px) { .w-prayer .pr-list, .w-prayer .pr-hijri { display: none; } }
+
 /* ---------- hacker news, exchange rates, crypto ---------- */
 .w-hackernews { padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
 .hn-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }

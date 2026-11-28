@@ -584,7 +584,7 @@ class MainActivity : Activity(), SensorEventListener {
             runOnUiThread {
                 val want = when (mode) {
                     "portrait" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                    "auto" -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                    "auto" -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER // follows the tilt and the phone's own rotation setting
                     else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 }
                 if (requestedOrientation != want) requestedOrientation = want
