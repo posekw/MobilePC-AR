@@ -1,9 +1,7 @@
 name: build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # MobilePC-AR: manual only (private repo, saves Actions minutes)
   workflow_dispatch:
   workflow_call:
 
